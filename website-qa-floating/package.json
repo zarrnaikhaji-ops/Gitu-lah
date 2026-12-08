@@ -1,0 +1,9 @@
+{
+  "name": "website-qa-floating",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Visible in-app website QA search helper",
+  "scripts": {
+    "build": "echo Static app ready"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "appId": "id.school.qahelper",
+  "appName": "Website QA Helper",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}

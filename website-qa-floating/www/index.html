@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101827">
+<title>Website QA Helper</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--card:#172235;--line:#2a3b55;--blue:#45b7ed;--muted:#a8b6c9}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101c30,#080d16);font:16px system-ui;color:#f4f7fb;min-height:100vh}
+header{padding:24px 20px 14px}h1{font-size:23px;margin:0 0 6px}p{color:var(--muted);line-height:1.45}
+main{padding:0 16px 32px;max-width:620px;margin:auto}.card{background:#172235;border:1px solid var(--line);border-radius:20px;padding:17px;margin:12px 0;box-shadow:0 12px 35px #0004}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.switch{width:58px;height:32px;border:0;border-radius:30px;background:#45546b;padding:4px}.switch:after{content:"";display:block;width:24px;height:24px;border-radius:50%;background:white;transition:.2s}.switch.on{background:#168ac0}.switch.on:after{transform:translateX(26px)}
+.status{font-size:13px;color:var(--muted)}button,select,input{font:inherit}button{cursor:pointer}
+.bubble{position:fixed;right:22px;bottom:28px;width:62px;height:62px;border-radius:50%;border:2px solid #b6eaff;background:radial-gradient(circle at 35% 30%,#8be0ff,#087dbd 70%);box-shadow:0 5px 24px #0008;color:white;font-size:23px;touch-action:none}
+.panel{display:none;position:fixed;right:14px;bottom:104px;width:min(340px,calc(100vw - 28px));background:#101b2d;border:1px solid #54c5f3;border-radius:18px;padding:16px;box-shadow:0 18px 55px #000b;z-index:4}
+.panel.show{display:block}.panel h2{font-size:18px;margin:0 0 4px}.choice{display:block;width:100%;text-align:left;background:#1c2b42;color:white;border:1px solid #344a68;border-radius:12px;padding:12px;margin:9px 0}
+.choice.selected{border-color:#51c5f4;background:#183b52}.actions{display:flex;gap:10px;margin-top:12px}.actions button{flex:1;border:0;border-radius:12px;padding:12px;font-weight:700}.cancel{background:#3a4658;color:white}.confirm{background:#14a879;color:white}
+input{width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:#0d1727;color:white;margin-top:8px}
+.small{font-size:12px;color:var(--muted)}.pill{font-size:12px;color:#9edfff;background:#15354a;padding:5px 9px;border-radius:20px}
+</style>
+</head>
+<body>
+<header><span class="pill">MODE AUDIT WEBSITE</span><h1>Website QA Helper</h1><p>Alat bantu pemeriksaan website untuk lingkungan pengujian atau staging yang diizinkan.</p></header>
+<main>
+ <section class="card">
+  <div class="row"><div><b>Floating shortcut</b><div class="status" id="stateText">Nonaktif</div></div><button class="switch" id="toggle" aria-label="Aktifkan shortcut"></button></div>
+  <p class="small">Saat aktif, tombol bulat muncul di dalam aplikasi ini. Tahan selama 5 detik untuk membuka menu pencarian.</p>
+ </section>
+ <section class="card">
+  <b>Alamat website yang diuji</b>
+  <input id="site" type="url" placeholder="https://staging.sekolah.sch.id">
+  <p class="small">Gunakan hanya alamat website yang kamu punya izin untuk uji.</p>
+ </section>
+ <section class="card">
+  <b>Checklist pemeriksaan</b>
+  <p class="small">Periksa kejelasan instruksi, tampilan di HP, aksesibilitas, tautan rusak, dan pesan error. Jangan menguji atau mengubah sesi ujian aktif.</p>
+ </section>
+</main>
+<button class="bubble" id="bubble" style="display:none" aria-label="Tahan untuk membuka menu">⌕</button>
+<div class="panel" id="panel">
+ <div class="row"><div><h2>Pencarian QA</h2><div class="small">Pilih topik yang ingin diperiksa</div></div><span class="pill">5 detik</span></div>
+ <button class="choice" data-q="panduan audit usability website mobile">🔎 Audit tampilan mobile</button>
+ <button class="choice" data-q="panduan cek broken links website">🔗 Pemeriksaan tautan rusak</button>
+ <button class="choice" data-q="panduan web accessibility checklist WCAG">♿ Aksesibilitas website</button>
+ <button class="choice" data-q="panduan troubleshooting website error 404 500">⚙️ Diagnostik error umum</button>
+ <div class="actions"><button class="cancel" id="close">Batal</button><button class="confirm" id="go">✓ Cari</button></div>
+ <p class="small">Pencarian dibuka di browser. Tidak berjalan tersembunyi dan tidak menghindari sistem pengawasan ujian.</p>
+</div>
+<script>
+const toggle=document.querySelector('#toggle'),bubble=document.querySelector('#bubble'),panel=document.querySelector('#panel'),stateText=document.querySelector('#stateText');
+let enabled=false,selected='';
+toggle.onclick=()=>{enabled=!enabled;toggle.classList.toggle('on',enabled);bubble.style.display=enabled?'block':'none';stateText.textContent=enabled?'Aktif':'Nonaktif';if(!enabled)panel.classList.remove('show')};
+let holdTimer=null,held=false;
+function startHold(e){if(!enabled)return;held=false;holdTimer=setTimeout(()=>{held=true;panel.classList.add('show')},5000)}
+function cancelHold(){clearTimeout(holdTimer)}
+bubble.addEventListener('pointerdown',startHold);
+['pointerup','pointerleave','pointercancel'].forEach(x=>bubble.addEventListener(x,cancelHold));
+document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{document.querySelectorAll('.choice').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');selected=b.dataset.q});
+document.querySelector('#close').onclick=()=>panel.classList.remove('show');
+document.querySelector('#go').onclick=()=>{
+ if(!selected){alert('Pilih topik pencarian terlebih dahulu.');return}
+ const site=document.querySelector('#site').value.trim();
+ const q=selected+(site?' '+site:'');
+ window.open('https://www.google.com/search?q='+encodeURIComponent(q),'_blank');
+ panel.classList.remove('show');
+};
+</script>
+</body></html>
